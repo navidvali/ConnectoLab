@@ -197,3 +197,10 @@ The graph and saved run come from the supplied ConnectoLab FlyWire FAFB v783 pro
 The registered surface archive is `fafbseg/data/JFRC2NP.surf.fw.zip` from [FAFBseg 3.2.3](https://pypi.org/project/fafbseg/3.2.3/). The [FAFBseg volume documentation](https://fafbseg-py.readthedocs.io/en/latest/_modules/fafbseg/flywire/utils.html#get_neuropil_volumes) describes registration of [JFRC2 neuropil surfaces](https://doi.org/10.5281/zenodo.10567) to FAFB14.1. The conversion preserves the source triangles and expresses vertices in micrometres. The [FAFBseg license](FAFBseg-LICENSE.txt) accompanies the distribution. Original data sources retain their own terms and attribution requirements.
 
 For biological context, see [visual circuits](https://www.nature.com/articles/s41586-024-07939-3), [olfactory pathways](https://elifesciences.org/articles/04577), [antennal mechanosensation](https://pmc.ncbi.nlm.nih.gov/articles/PMC5952606/) and [central-complex connectivity](https://pubmed.ncbi.nlm.nih.gov/34696823/).
+
+Data licensing and attribution
+ConnectoLab uses publicly released FlyWire FAFB v783 connectome data provided by the FlyWire Consortium.
+The underlying FlyWire data is licensed under the Creative Commons Attribution-NonCommercial 4.0 International License (CC BY-NC 4.0).
+This project processes, filters, aggregates and reformats the original connectivity data for interactive visualization and computational simulation.
+Neural activity, stimulus responses and virtual fly behaviour are generated computationally. The original data providers have not endorsed this project.
+This project is intended for noncommercial educational and research purposes.
