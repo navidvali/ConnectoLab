@@ -198,9 +198,11 @@ The registered surface archive is `fafbseg/data/JFRC2NP.surf.fw.zip` from [FAFBs
 
 For biological context, see [visual circuits](https://www.nature.com/articles/s41586-024-07939-3), [olfactory pathways](https://elifesciences.org/articles/04577), [antennal mechanosensation](https://pmc.ncbi.nlm.nih.gov/articles/PMC5952606/) and [central-complex connectivity](https://pubmed.ncbi.nlm.nih.gov/34696823/).
 
-Data licensing and attribution
+## Data licensing and attribution
 ConnectoLab uses publicly released FlyWire FAFB v783 connectome data provided by the FlyWire Consortium.
 The underlying FlyWire data is licensed under the Creative Commons Attribution-NonCommercial 4.0 International License (CC BY-NC 4.0).
 This project processes, filters, aggregates and reformats the original connectivity data for interactive visualization and computational simulation.
+
 Neural activity, stimulus responses and virtual fly behaviour are generated computationally. The original data providers have not endorsed this project.
+
 This project is intended for noncommercial educational and research purposes.
