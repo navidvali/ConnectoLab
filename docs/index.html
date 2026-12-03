@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>ConnectoLab · Interactive fly brain atlas</title>
+<meta name="description" content="Explore 78 fruit fly brain regions, trace wired connections and compare simulated responses to light, fruit odour and air.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="./assets/style.css">
+</head>
+<body>
+<header class="mast">
+  <div class="brand"><svg width="33" height="32" viewBox="0 0 36 32" fill="none" aria-hidden="true"><g stroke="#76e4cf" stroke-width="1.65"><path d="M4 9 16 4l15 8-5 15-13 1L4 9Zm0 0 16 7 6 11M16 4l4 12-7 12m7-12 11-4"/></g><g fill="#0c1420" stroke="#a5f5e6" stroke-width="2"><circle cx="4" cy="9" r="2.5"/><circle cx="16" cy="4" r="2.5"/><circle cx="31" cy="12" r="2.5"/><circle cx="13" cy="28" r="2.5"/><circle cx="26" cy="27" r="2.5"/></g><circle cx="20" cy="16" r="3.8" fill="#ffbf70"/></svg>ConnectoLab <span aria-hidden="true">/</span> <h1>Fly lab</h1></div>
+  <div class="transport"><a class="guideLink" href="./guide.html">Visual guide</a><select id="runMode" aria-label="Simulation mode"><option value="live">Live arena</option><option value="record">Saved experiment</option></select>
+  <select id="liveSpeed" aria-label="Live simulation speed"><option value=".5">½× speed</option><option value="1" selected>1× speed</option><option value="2">2× speed</option></select>
+  <button id="restartLive" type="button">Restart</button><button type="button" id="step">Step 1 ms</button><button id="pauseLive" class="primary" type="button">Pause</button></div>
+</header>
+<main><div class="workspace">
+<section class="card brain-card">
+ <div class="card-heading"><div><h2>Brain explorer</h2><p id="subtitle">Loading 134,128 cells and their connections…</p></div><button id="toggleSettings" type="button" aria-expanded="false" aria-controls="panel">View settings</button></div>
+ <div class="viewbar" id="viewbar">
+   <div class="tabs" role="group" aria-label="Brain view"><button id="atlasTab" aria-pressed="true">Atlas</button><button id="cellsTab" aria-pressed="false">Cells &amp; wires</button><button id="circuitTab" aria-pressed="false">Circuit</button></div>
+   <span id="regionPicker">   <select id="inspectRegion" aria-label="Select a brain region"><option value="-1">All regions</option></select></span>
+ </div>
+ <div id="brainStage" class="stage">
+   <canvas id="anatomy" aria-label="Rotatable FlyWire neuropil atlas and local cell reconstructions"></canvas>
+   <canvas hidden id="c" aria-label="Three-dimensional connectome with simulated spikes"></canvas><canvas hidden id="outlineLayer" aria-hidden="true"></canvas>
+   <canvas hidden id="pairPlot" aria-label="Simulated voltages of the selected neurons over the same 96 milliseconds"></canvas>
+   <div id="circuitLegend" class="brainLegend" hidden><span class="pre">● Pre</span><span class="post">● Post</span><span class="contact">● Contact</span></div>
+   <div class="zoom" id="zoomControls"><button id="zoomOut" aria-label="Zoom out">−</button><button id="zoomIn" aria-label="Zoom in">+</button><button id="fitView">Fit</button></div>
+   <div class="canvas-tag"><span class="status-dot"></span><span id="brainStatus">Initializing</span></div>
+   <div class="brainLegend" id="spikeKey"><span id="drivenKey"><i class="sensory"></i>Driven spike</span><span><i class="downstream"></i><span id="networkKey">Network spike</span></span></div>
+ </div>
+ <div id="atlasTools" class="slim">
+   <div class="split">   <label class="spread-label" for="spread">Region separation <output id="spreadValue" for="spread">0%</output></label><input id="spread" type="range" min="0" max="100" step="1" value="0">
+</div>
+   <label id="isolateLabel" class="chk" title="First select a brain region"><input type="checkbox" id="isolate" disabled>Isolate</label>
+   <label id="labelsLabel" class="chk"><input type="checkbox" id="labels" checked>Labels</label>
+      <label class="chk"><input id="showBorders" type="checkbox" checked>Show region borders</label>
+
+ </div>
+ <div id="regionStats" class="caption"></div>
+ <div id="circuitTools" hidden>
+  <div class="fields"><input id="root" type="text" maxlength="18" autocomplete="off" inputmode="numeric" aria-label="Exact FlyWire root ID" placeholder="18-digit root ID"><button id="useRoot">Find cell</button><select id="direction" aria-label="Connection direction"><option value="out">Outgoing</option><option value="in">Incoming</option></select></div>
+  <div class="fields"><select id="partners" aria-label="Partner ordered by synapse count"></select><button class="primary" id="loadPair">Load pair</button></div>
+  <p id="pairResult" class="hint" role="status"></p>
+  <p id="pairEvent" class="hint"></p>
+  <div class="fields" id="siteNav" hidden><button id="prevSite" aria-label="Previous synapse">Previous</button><button id="nextSite">Next contact</button><button id="wholePair">Whole pair</button><span id="siteInfo"></span></div>
+  <p class="hint" id="plotKey">Amber dots show forced inputs. Teal dots show threshold crossings. The dashed line marks firing threshold. Both cells can receive other inputs.</p>
+  <p class="hint" id="markerKey">Each marker joins a predicted pre-site, centre and post-site. Radius uses voxel count. A halo shows the model’s delayed presynaptic spike. Synaptic surfaces and release are unknown.</p>
+ </div>
+ <div id="panel" hidden>
+   <div class="settings-heading"><h3>View settings</h3><button id="closeSettings" type="button" aria-label="Close brain settings">Close</button></div>
+   <div id="atlasSettings">
+   <label for="paint">Atlas colours</label><select id="paint"><option value="live">Live activity</option><option value="structure">Anatomical groups</option></select>
+   <label for="side">Hemisphere</label><select id="side"><option value="">Both sides</option><option value="Left">Left + midline</option><option value="Right">Right + midline</option></select>
+   <label for="opacity">Surface opacity</label><input id="opacity" type="range" min=".16" max="1" step=".02" value="1">
+   <label class="chk"><input type="checkbox" id="dots" disabled checked>Cell flashes at indexed centroids</label>
+   <p class="hint" id="dotsHint">Build the index to add individual cell flashes.</p>
+   <p class="hint">Anatomical colours group visual, olfactory, mushroom body, mechanosensory and navigation regions. Other areas are grey.</p>
+   </div>
+   <div id="graphSettings">
+   <label for="wireMode">Connections</label><select id="wireMode"><option value="overview">Connected overview</option><option value="all">All connections</option><option value="off">Hidden</option></select>
+   <div class="sub" id="wireStats"></div>
+   <div id="pinStatus" hidden><span id="pinText"></span> <button id="clearPin" type="button">Clear trace</button></div>
+   <label for="mode">Colour by</label><select id="mode"></select>
+   <label for="search">Highlight cell type, class or region</label><input type="text" id="search" placeholder="e.g. T4b, Kenyon, ME_L" autocomplete="off"><div class="sub" id="searchinfo"></div>
+   <label for="size">Point size</label><input type="range" id="size" min=".3" max="4" step=".05" value="1.1">
+   <label for="bright">Point brightness</label><input type="range" id="bright" min=".05" max="1" step=".01" value=".34">
+   <label class="chk"><input type="checkbox" id="dim" checked>Dim silent neurons</label>   <div id="flips" class="row" style="display:none"><label class="chk"><input type="checkbox" id="fx">Flip X</label><label class="chk"><input type="checkbox" id="fy">Flip Y</label><label class="chk"><input type="checkbox" id="fz">Flip Z</label></div>
+   <details><summary>Colour legend</summary><div id="legend"></div></details>
+   </div>   <label for="tau">Spike glow</label><select id="tau"><option value="5">5 ms</option><option value="15" selected>15 ms</option><option value="40">40 ms</option></select>
+<label class="chk"><input type="checkbox" id="auto">Rotate brain</label>
+   <details><summary>Saved experiment</summary><div id="meta"></div><div id="warn"></div></details>
+ </div>
+ <div id="neuralFoot" class="card-foot"><div class="foot-heading"><h3>Spike raster</h3><span>Last 160 model ms</span></div>
+   <canvas id="raster" aria-label="Spike raster grouped by neuron index over the last 160 model milliseconds"></canvas>
+   <div class="readout"><span><i class="sensory"></i><b id="inputCount">0</b> driven</span><span><i class="downstream"></i><b id="networkCount">0</b> network</span><span class="unit">spikes / 25 ms</span></div>
+ </div>
+ <div id="bar" class="card-foot" hidden><div class="foot-heading"><h3>Recorded spikes</h3><span id="tlabel">0.0 ms</span></div>
+   <div class="transport"><button id="play" type="button">Play</button><input type="range" id="time" aria-label="Recorded time" min="0" max="500" step=".1" value="0">
+   <select id="speed" aria-label="Recording speed"><option value="20">20 ms/s</option><option selected value="50">50 ms/s</option><option value="100">100 ms/s</option><option value="250">250 ms/s</option></select></div>
+ </div>
+</section>
+<section class="card world-card">
+ <div class="card-heading"><div><h2>Fly arena</h2><p id="behaviour">Exploring</p></div><select id="cameraView" aria-label="Arena camera"><option value="arena">Arena view</option><option value="follow">Follow fly</option></select></div>
+ <div class="stage" id="worldStage"><canvas id="world" aria-label="Orbitable 3D arena with a moving fly, fruit, lamp and air nozzle"></canvas>
+  <div class="world-tag" id="worldState">Quiet</div><div class="world-time" id="modelTime">0 ms</div>
+ </div>
+ <div class="simnote"><strong>Simulated behaviour</strong> · A programmed rule uses spike counts to steer toward light and odour, and away from wind.</div>
+ <div class="card-foot" id="cueControls"><div class="foot-heading"><h3>Stimulus</h3><label class="chk"><input id="sequence" type="checkbox" checked>Auto cycle</label></div>
+ <div class="cue-buttons"><button data-cue="light" type="button" aria-pressed="false"><i class="light-chip"></i>Light flash</button><button data-cue="odour" type="button" aria-pressed="false"><i class="odour-chip"></i>Fruit odour</button><button data-cue="wind" type="button" aria-pressed="false"><i class="wind-chip"></i>Air puff</button><button type="button" id="quiet">Quiet</button></div>
+ <div class="exposure"><span id="inputLabel">Sensory drive</span><div class="track" aria-hidden="true"><span id="exposureFill"></span></div><output id="exposureValue">0%</output></div>
+ </div>
+</section></div>
+<div id="analysis">
+  <div class="filters">
+    <div><h2>Regional responses</h2><p class="hint" id="regionHint">Each neuron votes once per spike in its assigned home region.</p></div>
+    <div class="fields">
+      <select id="kind" aria-label="Filter spike type"><option value="0">All spikes</option><option value="1">Driven only</option><option value="2">Network only</option></select>
+      <select id="window" aria-label="Live activity window"><option value="5">Last 5 ms</option><option selected value="25">Last 25 ms</option><option value="80">Last 80 ms</option><option value="160">Last 160 ms</option></select>
+      <select id="metric" aria-label="Regional activity measure"><option value="total">Spike count</option><option value="per">Per 100 cells</option></select>
+    </div>
+  </div>
+  <div class="workspace">
+    <section class="card responses">
+      <div class="tools">
+        <div class="tabs" role="group" aria-label="Response chart"><button id="now" aria-pressed="true">Live</button><button id="compare" aria-pressed="false">Compare 80 ms</button></div>
+        <input type="text" id="findRegion" aria-label="Filter regions by name or code" placeholder="Find a region…" autocomplete="off">
+        <select id="sortBy" aria-label="Order region rows"><option value="activity">Most active</option><option value="name">Name A–Z</option><option value="first">First spike</option></select>
+      </div>
+      <div class="chartHead" id="chartHead"></div>
+      <div id="rows" aria-label="Choose a region"></div>
+      <div id="noRows" class="hint" hidden>No matching region. Try a name like medulla or a code like AL_L.</div>
+      <div class="chartFooter">
+        <p class="hint" id="chartNote"></p>
+        <div id="bench" class="fields" hidden><label for="trial">Replay from rest</label><select id="trial"><option value="0">Light flash</option><option value="1">Fruit odour</option><option value="2">Air puff</option><option value="3">Quiet</option></select><button id="replay">Run 80 ms</button></div>
+        <p id="trialStatus" role="status"></p>
+      </div>
+    </section>
+    <section class="card inspector">
+      <div class="eyebrow" id="regionCode">REGION GUIDE</div>
+      <h2 id="regionName">Choose a region</h2>
+      <p id="regionRole">Select a surface or a row to learn about the anatomy, see when activity began and inspect one neuron.</p>
+      <p id="regionNumbers" class="hint"></p>
+      <p id="regionExample" class="hint" hidden></p>
+      <div class="fields" id="selectedTools"><button id="example">Inspect latest spike</button><button id="focusRegion">Show in atlas</button><button id="clearRegion">Clear region</button></div>
+      <div class="separator"></div>
+      <div class="foot-heading"><h3 id="neuronName">Neuron trace</h3><span id="voltage"></span></div>
+      <div id="cellFacts" class="hint"></div>
+      <canvas id="trace" aria-label="Last 96 milliseconds of model voltage, showing pre-reset samples and event markers"></canvas>
+      <p id="spikeText"></p>
+      <p class="hint">The dashed line marks the firing threshold. Each dot is a simulated spike at the voltage just before reset.</p>
+      <div class="fields"><button id="openGraph">Trace wires</button><button id="openPair">Inspect circuit</button></div>
+    </section>
+  </div>
+</div>
+<section class="card sources" id="sources">
+  <div><h3>Local anatomy files</h3><p class="hint" id="localState" role="status">Checking the local launcher…</p><p id="indexHint" class="hint"></p></div>
+  <div class="fields"><button id="checkFiles" hidden>Check again</button><button id="buildIndex" class="primary" hidden>Build contact index</button></div>
+</section>
+
+<div class="below"><p>Drag to rotate · Scroll to zoom · Shift + drag to pan the brain · Space to pause</p>
+<details id="modelNotes"><summary>How the simulation works</summary>
+<p>Distance and bearing to each source set the firing probabilities in a patch of annotated sensory neurons. The positioned connectome propagates spikes through signed, synapse-count-weighted connections. The arena runs the ConnectoLab leaky integrate-and-fire equations in 1 ms steps.</p>
+<p>The fly uses a simple movement rule. Its turn and speed depend on spikes in the driven neurons and their direct partners. Its new position changes the strength of the next input. The rules explicitly steer toward light and fruit and away from wind. Baseline walking and limb animation are programmed. Downstream spikes are computed from the network. At 1×, one second of playback advances 40 model ms.</p>
+<p id="modelNumbers"></p></details></div>
+</main><div id="tt"></div>
+<script src="./assets/connectome-01.js"></script>
+<script src="./assets/connectome-02.js"></script>
+<script src="./assets/connectome-03.js"></script>
+<script src="./assets/connectome-04.js"></script>
+<script src="./assets/connectome-05.js"></script>
+<script src="./assets/connectome-06.js"></script>
+<script src="./assets/connectome-07.js"></script>
+<script src="./assets/connectome-08.js"></script>
+<script src="./assets/dynamics.js"></script>
+<script src="./assets/arena.js"></script>
+<script src="./assets/canvas_brain.js"></script>
+<script src="./assets/meshes.js"></script>
+<script src="./assets/trials.js"></script>
+<script src="./assets/regions.js"></script>
+<script src="./assets/anatomy.js"></script>
+<script src="./assets/pair-traces.js"></script>
+<script src="./assets/app.js"></script>
+</body></html>

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Visual guide · ConnectoLab</title>
+<meta name="description" content="Follow a simulated sensory response from the fly arena through a brain region to a single connected pair.">
+<link rel="stylesheet" href="./assets/guide.css">
+</head><body>
+<header><nav><a class="wordmark" href="./index.html">ConnectoLab <span>/ Fly lab</span></a><a href="#trials">Trials</a><a href="#anatomy">Anatomy</a><a href="#circuit">Circuit</a><a class="launch" href="./index.html">Open lab</a></nav></header>
+<main>
+<div class="hero">
+<div><p class="kicker">Visual guide</p><h1>Follow a spike through the fly brain</h1>
+<p>Start with a puff of fruit odour. Watch the antennal lobes respond, then find the first spike in a connected neuron.</p>
+<a class="launch" href="./index.html#odour">Run the odour trial</a></div>
+<img src="./assets/odour.webp" alt="Registered brain atlas with amber activity in both antennal lobes and teal in connected regions">
+</div>
+<section id="trials"><h2>Compare the same 80 milliseconds</h2>
+<p>Each trial resets the brain and the fly, applies one stimulus and pauses after 80 updates. Choose a scene to run it. Turn on <b>Network only</b> to see which cells reached threshold.</p>
+<div class="scenes">
+<a href="./index.html#light"><img src="./assets/light.webp" alt="Light trial in the visual regions"><strong>Light flash</strong><span>Find the lamina and medulla.</span></a>
+<a href="./index.html#odour"><img src="./assets/odour.webp" alt="Odour trial in the central brain"><strong>Fruit odour</strong><span>Compare AL_L with LH_L.</span></a>
+<a href="./index.html#air"><img src="./assets/air.webp" alt="Air trial in the lower central brain"><strong>Air puff</strong><span>Look for SAD and AMMC_R.</span></a>
+</div>
+<figure><a href="./assets/comparison.png"><img src="./assets/comparison.png" alt="The left antennal lobe has 5,072 events in the odour trial, while the left lamina has 2,720 in the light trial."></a><figcaption>Counts use a common scale. Each atlas view scales brightness to its own most active region.</figcaption></figure>
+<p>In the odour trial, the left antennal lobe has its first threshold event at 6 ms. The left lateral horn follows at 10 ms. Select each row to explore the cells behind those times.</p>
+<a href="./index.html#quiet">Run the quiet control</a>
+</section>
+<section id="anatomy" class="split"><div><h2>Look inside the atlas</h2>
+<p>Drag to orbit and scroll to zoom. Increase <b>Region separation</b> to reveal structures behind the surface. Select a region, then choose <b>Isolate</b>.</p>
+<p>Switch <b>View settings</b> to anatomical groups for a stable colour map. Return to live activity to see spikes grouped by each neuron’s assigned region.</p></div>
+<figure><img loading="lazy" src="./assets/dissection.webp" alt="Separated atlas surfaces coloured by anatomical group"><figcaption>78 registered FlyWire regions in the separated view.</figcaption></figure></section>
+<section><div class="split"><figure><img loading="lazy" src="./assets/network.webp" alt="Simulated neuron events at synapse centroids"><figcaption>Cells &amp; wires · 134,128 positioned neurons</figcaption></figure>
+<div><h2>Read the flashes</h2><p><b class="amber">Amber</b> marks sensory events that a seeded sampler forces in selected cells. <b class="teal">Teal</b> marks the model crossing its voltage threshold.</p>
+<p>Choose <b>Inspect latest spike</b> to pause. Click the trace to read one sample, then press <b>Step 1 ms</b> to advance the fly and brain together.</p></div></div>
+<figure><img loading="lazy" src="./assets/trace.webp" alt="A simulated voltage trace crossing the dashed minus 45 millivolt threshold"><figcaption>Dots mark events at the sampled voltage before reset. A glow can persist after the event.</figcaption></figure>
+</section>
+<section id="circuit"><h2>Inspect one connection</h2>
+<p>Run the odour trial, open <b>Circuit</b>, paste <code>720575940631925096</code> and select <b>Find cell</b>. In <b>Outgoing</b>, find <code>720575940624057853</code>. These cells share 132 predicted contacts in the bundled graph.</p>
+<div class="split"><figure><img loading="lazy" src="./assets/pair.webp" alt="Time-aligned traces for ORN_VM6v and VM6_adPN"><figcaption>The same 96 ms window for both neurons. A receiving neuron can have many other inputs.</figcaption></figure><div>
+<h3>How strong is the connection?</h3><p>The program multiplies 132 contacts by a positive transmitter sign and a shared scale of 0.275. That produces a model weight of +36.3. The program applies it to a decaying input after two ticks. Electrical strength remains an estimate.</p>
+<p>The local launcher adds SWC branches and Princeton contact markers from your computer.</p></div></div>
+<figure><img loading="lazy" src="./assets/contact-example.webp" alt="Synthetic example of pre and post branches with a contact marker at two magnifications"><figcaption>Synthetic example for reading the local view. Purple marks the sender, blue the receiver and amber the predicted contact centre. The raw file supplies positions and a voxel count.</figcaption></figure>
+</section>
+<section class="split"><div><h2>Why does the fly move?</h2><p>Spikes in sensory cells and their immediate partners modulate speed and steering. The program supplies walking, wall avoidance and the preference to approach light and fruit and turn away from air.</p><p>The quiet control shows the fly walking with zero spikes. The arena’s motion is artificial.</p><a class="launch" href="./index.html">Explore the lab</a></div>
+<figure><img loading="lazy" src="./assets/fly.webp" alt="A close view of the fly approaching a virtual fruit in the arena"><figcaption>Follow fly camera · virtual fruit odour</figcaption></figure></section>
+</main></body></html>
